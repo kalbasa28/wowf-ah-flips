@@ -39,22 +39,24 @@ function icon(r) {
   img.onerror = () => { img.onerror = null; img.src = "icon/inv_misc_questionmark.jpg"; };
   return img;
 }
-/* The name is plain text: one click selects and copies it. The arrow opens the item on Umbral Market. */
+/* The name links to Umbral Market. The button beside it copies the name. */
 function itemName(r) {
-  const name = el("span", {className: "copy q" + (r.quality ?? 1), title: "Click to copy"}, r.name);
-  name.onclick = e => {
-    e.preventDefault();                                  // do not open or close the row it sits in
-    getSelection().selectAllChildren(name);
-    if (!document.execCommand("copy")) return;           // still selected, so Ctrl+C works. Also fine without HTTPS
-    name.classList.add("copied");
-    setTimeout(() => name.classList.remove("copied"), 1200);
-  };
+  const name = el("a", {className: "q" + (r.quality ?? 1), href: `https://umbralmarket.com/forever/item/${r.id}`, target: "_blank", rel: "noopener", title: "Open on Umbral Market"}, r.name);
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"), path = document.createElementNS(svg.namespaceURI, "path");
   svg.setAttribute("viewBox", "0 0 16 16");
-  path.setAttribute("d", "M6.500 3H3v10h10V9.500M9 2.500h4.500V7M13 3 7.500 8.500");
+  path.setAttribute("d", "M6 6h7.500v7.500H6zM10 6V2.500H2.500V10H6");
   svg.append(path);
-  return el("span", {className: "itemname"}, name, el("a", {className: "out", href: `https://umbralmarket.com/forever/item/${r.id}`, target: "_blank", rel: "noopener",
-    title: "Open on Umbral Market", ariaLabel: `Open ${r.name} on Umbral Market`}, svg));
+  const copy = el("button", {type: "button", className: "copy", title: "Copy name", ariaLabel: `Copy ${r.name}`}, svg);
+  copy.onclick = e => {
+    e.preventDefault();                                  // do not open or close the row it sits in
+    const selection = getSelection();
+    selection.selectAllChildren(name);                   // the clipboard API needs HTTPS, this does not
+    if (!document.execCommand("copy")) return;           // still selected, so Ctrl+C works
+    selection.removeAllRanges();
+    copy.classList.add("copied");
+    setTimeout(() => copy.classList.remove("copied"), 1200);
+  };
+  return el("span", {className: "itemname"}, name, copy);
 }
 const RISK = ["Low", "Some", "High"];
 const upper = s => s[0].toUpperCase() + s.slice(1);

@@ -33,12 +33,11 @@ nav img { width: 28px; height: 28px; border-radius: 4px; border: 1px solid #1a0e
 
 .icon { flex: none; width: 34px; height: 34px; border: 2px solid; border-radius: 5px; background: #1a0e08; vertical-align: middle; }
 .icon.q0 { border-color: #8d8d8d; } .icon.q1 { border-color: #57432f; } .icon.q2 { border-color: #2f9e1c; } .icon.q3 { border-color: #1f74d1; } .icon.q4 { border-color: #9a3fd6; } .icon.q5 { border-color: #e07a10; }
-.copy.q2 { color: #1f5e17; } .copy.q3 { color: #0d4a8c; } .copy.q4 { color: #6b2199; } .copy.q5 { color: #8f4300; }
-.copy { position: relative; cursor: copy; user-select: all; } .copy:hover { text-decoration: underline dotted; text-underline-offset: 3px; }
-.copied::after { content: "Copied"; position: absolute; left: 0; bottom: calc(100% + 4px); z-index: 1; padding: 3px 8px; border-radius: 4px; background: var(--ink); color: #fff3d6; font: 600 .8rem system-ui, sans-serif; }
+a.q2 { color: #1f5e17; } a.q3 { color: #0d4a8c; } a.q4 { color: #6b2199; } a.q5 { color: #8f4300; }
 .itemname { display: inline-flex; align-items: center; vertical-align: middle; }
-.out { flex: none; padding: 4px 6px; color: var(--quiet); line-height: 0; vertical-align: middle; } .out:hover { color: var(--horde); }
-.out svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.copy { position: relative; flex: none; padding: 4px 6px; border: 0; background: none; color: var(--quiet); line-height: 0; cursor: pointer; } .copy:hover { color: var(--horde); }
+.copy svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.copied::after { content: "Copied"; position: absolute; left: 50%; bottom: calc(100% + 2px); z-index: 1; transform: translateX(-50%); padding: 3px 8px; border-radius: 4px; background: var(--ink); color: #fff3d6; font: 600 .8rem/1.4 system-ui, sans-serif; }
 
 .best { display: flex; gap: 20px; padding: 20px 24px; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 2px 6px #6b451f40; }
 .best.notice { border: 2px solid #8a5a2c; outline: 1px solid var(--line); outline-offset: -8px; padding: 26px 28px; }
@@ -109,7 +108,7 @@ footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line);
   body { padding: 0 0 32px; }
   header { justify-content: flex-start; min-height: 325px; padding: 20px 20px 36px; border-width: 0;
     background: #1f1028 url(market.svg) 92% bottom / auto 215px no-repeat; } h1 { font-size: 2.3rem; }
-  .out { padding: 9px; margin: -5px 0; } nav { gap: 4px; padding: 0 8px; } nav button { flex: 1; flex-direction: column; justify-content: center; gap: 4px; padding: 8px 4px; font-size: .85rem; line-height: 1.2; }
+  .copy { padding: 9px; margin: -5px 0; } nav { gap: 4px; padding: 0 8px; } nav button { flex: 1; flex-direction: column; justify-content: center; gap: 4px; padding: 8px 4px; font-size: .85rem; line-height: 1.2; }
   #page { padding: 20px 14px; border-width: 2px 0; border-radius: 0; }
   .best, .best.notice { gap: 14px; padding: 18px; } .best .icon { width: 44px; height: 44px; } .best strong { font-size: 1.35rem; }
   summary { grid-template-columns: 1fr; } summary > :last-child { grid-column: 1; text-align: left; } details > p, details > ul { margin-left: 14px; }
