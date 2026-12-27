@@ -39,7 +39,8 @@ A self-running web page that finds auction house flips in WoW Forever for EU PvP
 - `feeds.py` reads sources, `rules.py` judges, `scanner.py` covers the whole market, `watcher.py` handles timing and
   `server.py` serves. Keep network code out of the rules.
 - On the page, put outside text in as text, never as HTML. The content security policy blocks inline scripts and styles.
-- Item names stay plain, copyable text. Check page changes at desktop, about 850 px and phone width.
+- Item names link to Umbral, with a copy button beside each. Copying must work without HTTPS.
+- Check page changes at desktop, about 850 px and phone width.
 - Tests must not use the network.
 
 ## Git
