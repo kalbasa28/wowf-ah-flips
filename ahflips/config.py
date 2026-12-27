@@ -29,8 +29,6 @@ SIDES = ("horde", "neutral", "alliance")
 
 HOST = os.environ.get("AH_HOST", "127.0.0.1")
 PORT = int(os.environ.get("AH_PORT", "8321"))
-USER = os.environ.get("AH_USER", "flips")
-PASSWORD = os.environ.get("AH_PASSWORD", "")
 DATA = Path(os.environ.get("AH_DATA", Path(__file__).resolve().parent.parent / "data"))
 CACHE, ICONS = DATA / "cache", DATA / "icons"
 WEB = Path(__file__).resolve().parent.parent / "web"

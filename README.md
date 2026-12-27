@@ -42,13 +42,14 @@ Outbound HTTPS (443) to these hosts:
 ## Deploy with Docker (recommended)
 
 1. Clone this repository on the server.
-2. Create the settings file and put a long random password in it:
+2. Choose who can open the page. There is no login, so read "Reaching the page" below, then set the address:
 
    ```sh
    cp .env.example .env
-   chmod 600 .env
    nano .env
    ```
+
+   Skip this step to keep the page on the server only.
 
 3. Start it:
 
@@ -71,23 +72,14 @@ Its data lives in the Docker volume `data`.
 
 ### Reaching the page
 
-The page listens on `127.0.0.1` of the server only, until you choose one of these:
-
-- **Own domain (best for a bookmark):** put a reverse proxy with HTTPS in front. With Caddy, this is all of it:
-
-  ```
-  flips.example.com {
-      reverse_proxy 127.0.0.1:8321
-  }
-  ```
+**There is no login. Anyone who can reach the address can open the page, so keep it on a private network.**
+It listens on `127.0.0.1` of the server only, until you choose one of these:
 
 - **VPN such as Tailscale or WireGuard:** set `AH_BIND` to the server's VPN address.
 - **Home network only:** set `AH_BIND` to the server's local address, such as `192.168.1.20`.
 
-Do not open the port straight to the internet. The password would travel unencrypted without HTTPS.
-There is also no limit on password attempts, so use a long random one.
-
-The browser asks for the user name (`flips` unless changed) and the password once, and can save them.
+Do not forward the port from the router, set `AH_BIND` to a public address or put the page behind a public
+reverse proxy. Docker's published ports can bypass a firewall such as `ufw`, so do not rely on one to hide the page.
 
 ## Deploy without Docker
 
@@ -103,7 +95,6 @@ Wants=network-online.target
 WorkingDirectory=/opt/ah-flips
 ExecStart=/usr/bin/python3 -m ahflips
 Environment=AH_DATA=/var/lib/ah-flips PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
-EnvironmentFile=/etc/ah-flips.env
 DynamicUser=yes
 StateDirectory=ah-flips
 Restart=always
@@ -114,14 +105,13 @@ MemoryMax=512M
 WantedBy=multi-user.target
 ```
 
-Put `AH_PASSWORD=...` in `/etc/ah-flips.env` (mode 600), then run `systemctl enable --now ah-flips`.
+Then run `systemctl enable --now ah-flips`. To open the page from other devices, add `AH_HOST=` with the server's home
+network or VPN address to the `Environment` line.
 
 ## Settings
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `AH_PASSWORD` | empty | Password for the page. Required unless it only listens on this machine |
-| `AH_USER` | `flips` | User name for the page |
 | `AH_HOST` | `127.0.0.1` | Address to listen on. The Docker image uses `0.0.0.0` inside the container |
 | `AH_PORT` | `8321` | Port to listen on |
 | `AH_DATA` | `./data` | Folder for the cache, last report and history |
@@ -176,20 +166,20 @@ Prices over 2 hours old are marked unconfirmed. It never fills a gap with a gues
 | `ahflips/rules.py` | the flip rules |
 | `ahflips/scanner.py` | whole-market scan, bargains, 24-hour recheck, big hitters |
 | `ahflips/watcher.py` | waiting for new prices, saving results |
-| `ahflips/server.py` | web server, password, price check |
+| `ahflips/server.py` | web server, price check |
 | `web/` | the page. `market.svg` is original artwork |
 | `data/report.json`, `data/history.json` | last list, last 24 hours of flips |
 | `data/cache/`, `data/icons/` | downloaded pages and item icons, safe to delete |
 
 ### Addresses
 
-| Path | Returns | Password |
-|---|---|---|
-| `/` | the page | yes |
-| `/api/report` | last report and status as JSON | yes |
-| `/api/check` | verdict for one item | yes |
-| `/icon/<name>.jpg` | an item icon, kept on this server after the first request | yes |
-| `/healthz` | `{"ok": true}` while the web server runs | no |
+| Path | Returns |
+|---|---|
+| `/` | the page |
+| `/api/report` | last report and status as JSON |
+| `/api/check` | verdict for one item |
+| `/icon/<name>.jpg` | an item icon, kept on this server after the first request |
+| `/healthz` | `{"ok": true}` while the web server runs |
 
 `/healthz` does not tell you whether scans succeed. To monitor that, alert when `error` in `/api/report` stays
 filled, or when `report.scan_ts` (Unix seconds) is more than 3 hours old.
@@ -205,13 +195,12 @@ filled, or when `report.scan_ts` (Unix seconds) is more than 3 hours old.
 |---|---|
 | "First scan is running" for over 5 minutes | outbound HTTPS is blocked; see `docker compose logs` |
 | Prices over 2 hours old | the feed is late or down; compare with umbralmarket.com |
-| Compose or the service refuses to start | `AH_PASSWORD` is missing |
 | Every item says "Horde stock ahead of you not known" | timesaver.gg is behind or changed its page layout |
 | Horde to Blackwater is always empty | wowforeverexchange.com changed its page layout or blocks the server |
 
 ## Rules from the data sources
 
 - Umbral Market is free to use if the "Data by Umbral Market" link stays visible. Keep it on the page.
-- Do not resell its data or offer it as your own feed. That is one more reason to keep the page behind a password.
+- Do not resell its data or offer it as your own feed. That is one more reason to keep the page off the internet.
 - The item icons belong to Blizzard Entertainment. They are fetched as needed and are not part of this project's files.
 - Be gentle: do not shorten the waiting times in `ahflips/watcher.py` or raise the number of parallel lookups.

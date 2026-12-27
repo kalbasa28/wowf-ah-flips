@@ -1,5 +1,5 @@
-"""The automatic part: rescans, 24-hour history and the password. No network needed."""
-import base64, tempfile, threading, time, unittest, urllib.error, urllib.request
+"""The automatic part: rescans, 24-hour history and the web server. No network needed."""
+import tempfile, threading, time, unittest, urllib.error, urllib.request
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 from types import SimpleNamespace
@@ -101,28 +101,21 @@ class IconTest(unittest.TestCase):
             self.assertEqual(get.call_count, 1)
 
 
-class PasswordTest(unittest.TestCase):
-    def test_page_needs_the_password(self):
-        with patch.object(server, "PASSWORD", "secret"):
-            handler = server.make_handler(SimpleNamespace(status=lambda: {"report": None}, market=None))
-            s = ThreadingHTTPServer(("127.0.0.1", 0), handler)
-            threading.Thread(target=s.serve_forever, daemon=True).start()
-            self.addCleanup(s.server_close); self.addCleanup(s.shutdown)
+class ServerTest(unittest.TestCase):
+    def test_pages_open_without_a_login(self):
+        handler = server.make_handler(SimpleNamespace(status=lambda: {"report": None}, market=None))
+        s = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        threading.Thread(target=s.serve_forever, daemon=True).start()
+        self.addCleanup(s.server_close); self.addCleanup(s.shutdown)
 
-            def get(path, password=None):
-                head = {"Authorization": "Basic " + base64.b64encode(f"flips:{password}".encode()).decode()} if password else {}
-                try:
-                    with urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{s.server_port}{path}", headers=head)) as r:
-                        return r.status
-                except urllib.error.HTTPError as e:
-                    e.close()
-                    return e.code
-            self.assertEqual([get("/"), get("/api/report"), get("/api/check?item=1", "wrong")], [401] * 3)
-            self.assertEqual([get("/", "secret"), get("/healthz"), get("/x", "secret")], [200, 200, 404])
-
-    def test_refuses_to_open_up_without_a_password(self):
-        with patch.object(server, "HOST", "0.0.0.0"), patch.object(server, "PASSWORD", ""), self.assertRaises(SystemExit):
-            server.serve(None)
+        def get(path):
+            try:
+                with urllib.request.urlopen(f"http://127.0.0.1:{s.server_port}{path}") as r:
+                    return r.status
+            except urllib.error.HTTPError as e:
+                e.close()
+                return e.code
+        self.assertEqual([get(p) for p in ("/", "/api/report", "/healthz", "/x")], [200, 200, 200, 404])
 
 
 if __name__ == "__main__":

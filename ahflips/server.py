@@ -1,10 +1,10 @@
 """The web server: one page, one report, one price check. Read only."""
-import base64, hmac, json, threading
+import json, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
 from . import feeds
-from .config import HOST, PASSWORD, PORT, USER, WEB
+from .config import HOST, PORT, WEB
 from .money import parse_money
 from .rules import judge_to_blackwater, judge_to_horde
 
@@ -60,8 +60,6 @@ def check_item(watcher, q):
 
 
 def make_handler(watcher):
-    expected = "Basic " + base64.b64encode(f"{USER}:{PASSWORD}".encode()).decode()
-
     class Handler(BaseHTTPRequestHandler):
         timeout = 30
 
@@ -80,8 +78,6 @@ def make_handler(watcher):
             url = urlsplit(self.path)
             if url.path == "/healthz":
                 return self.reply(200, {"ok": True})
-            if PASSWORD and not hmac.compare_digest((self.headers.get("Authorization") or "").encode(), expected.encode()):
-                return self.reply(401, {"error": "Password needed"}, **{"WWW-Authenticate": 'Basic realm="AH flips"'})
             if url.path in FILES:
                 name, kind = FILES[url.path]
                 return self.reply(200, (WEB / name).read_bytes(), kind)
@@ -111,8 +107,6 @@ def make_handler(watcher):
 
 
 def serve(watcher):
-    if HOST not in ("127.0.0.1", "localhost", "::1") and not PASSWORD:
-        raise SystemExit("Set AH_PASSWORD before opening this to other machines.")
     server = ThreadingHTTPServer((HOST, PORT), make_handler(watcher))
     server.daemon_threads = True
     print(f"Page on http://{HOST}:{PORT}", flush=True)
