@@ -39,14 +39,24 @@ function icon(r) {
   img.onerror = () => { img.onerror = null; img.src = "icon/inv_misc_questionmark.jpg"; };
   return img;
 }
-/* The name links to Umbral Market. The button beside it copies the name. */
+function drawing(className, d) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"), path = document.createElementNS(svg.namespaceURI, "path");
+  svg.setAttribute("class", className);
+  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.setAttribute("aria-hidden", "true");
+  path.setAttribute("d", d);
+  svg.append(path);
+  return svg;
+}
+const spoken = el("div", {className: "spoken", ariaLive: "polite"});      // tells screen readers what the tick shows
+document.body.append(spoken);
+
+/* The name links to Umbral Market. The button beside it copies the name and turns into a tick for two seconds. */
 function itemName(r) {
   const name = el("a", {className: "q" + (r.quality ?? 1), href: `https://umbralmarket.com/forever/item/${r.id}`, target: "_blank", rel: "noopener", title: "Open on Umbral Market"}, r.name);
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"), path = document.createElementNS(svg.namespaceURI, "path");
-  svg.setAttribute("viewBox", "0 0 16 16");
-  path.setAttribute("d", "M6 6h7.500v7.500H6zM10 6V2.500H2.500V10H6");
-  svg.append(path);
-  const copy = el("button", {type: "button", className: "copy", title: "Copy name", ariaLabel: `Copy ${r.name}`}, svg);
+  let timer;
+  const copy = el("button", {type: "button", className: "copy", title: "Copy name", ariaLabel: `Copy ${r.name}`},
+    drawing("sheets", "M6 6h7.500v7.500H6zM10 6V2.500H2.500V10H6"), drawing("tick", "M2.500 8.500 6.500 12.500 13.500 4"));
   copy.onclick = e => {
     e.preventDefault();                                  // do not open or close the row it sits in
     const selection = getSelection();
@@ -54,7 +64,9 @@ function itemName(r) {
     if (!document.execCommand("copy")) return;           // still selected, so Ctrl+C works
     selection.removeAllRanges();
     copy.classList.add("copied");
-    setTimeout(() => copy.classList.remove("copied"), 1200);
+    spoken.textContent = `Copied ${r.name}`;
+    clearTimeout(timer);
+    timer = setTimeout(() => { copy.classList.remove("copied"); spoken.textContent = ""; }, 2000);
   };
   return el("span", {className: "itemname"}, name, copy);
 }
