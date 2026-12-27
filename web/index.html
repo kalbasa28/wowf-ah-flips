@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#22140e">
+<title>AH flips</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>AH flips</h1>
+  <p>EU PvP Horde</p>
+  <p id="freshness" role="status">Loading…</p>
+</header>
+<nav aria-label="Direction">
+  <button type="button" data-direction="to_horde" aria-pressed="true"><img src="icon/inv_bannerpvp_01.jpg" alt="">Blackwater to Horde</button>
+  <button type="button" data-direction="bargains" aria-pressed="false"><img src="icon/inv_misc_spyglass_03.jpg" alt="">Cheap on Blackwater</button>
+  <button type="button" data-direction="to_blackwater" aria-pressed="false"><img src="icon/inv_misc_coin_02.jpg" alt="">Horde to Blackwater</button>
+</nav>
+<div id="page">
+<p id="notice" hidden></p>
+<main id="report"></main>
+<section id="check">
+  <h2>Check in-game prices</h2>
+  <p class="quiet">Scans can be over an hour old. Enter what you see in game before you buy. Empty boxes use the last scan.</p>
+  <form>
+    <label class="wide">Item <input name="item" required maxlength="80" autocomplete="off"></label>
+    <label>Blackwater lowest <input name="blackwater" placeholder="5g39s" autocomplete="off"></label>
+    <label>Horde lowest <input name="horde" placeholder="6g16s" autocomplete="off"></label>
+    <label data-for="to_horde">Units cheap enough <input name="count" inputmode="numeric" autocomplete="off"></label>
+    <label data-for="to_horde">Sold per day (TSM) <input name="sold" inputmode="numeric" autocomplete="off"></label>
+    <label data-for="to_blackwater">Alliance lowest <input name="alliance" placeholder="7g" autocomplete="off"></label>
+    <button>Buy or skip?</button>
+  </form>
+  <div id="verdict" aria-live="polite"></div>
+</section>
+<footer>
+  <a href="https://umbralmarket.com/forever">Data by Umbral Market</a>
+  <p id="sources"></p>
+</footer>
+</div>
+</body>
+</html>
