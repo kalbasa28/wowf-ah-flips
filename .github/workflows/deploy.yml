@@ -12,14 +12,14 @@ on:
   workflow_dispatch:
     inputs:
       environment:
-        description: "Where to"
+        description: Environment
         type: choice
         options: [test, prd]
         default: test
       action:
-        description: "stop frees the server's memory and keeps the data"
+        description: Action # GitHub shows this as the label
         type: choice
-        options: [deploy, stop]
+        options: [deploy, "stop (frees memory, keeps the data)"]
         default: deploy
 
 permissions: {}
@@ -48,10 +48,11 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
         run: |
+          action=${ACTION%% *} # without the explanation
           run=$(gh api -X POST "repos/$INFRA/actions/workflows/deploy-app.yml/dispatches" \
             -f ref=main -F return_run_details=true \
             -f "inputs[app]=$APP" -f "inputs[environment]=$ENVIRONMENT" \
-            -f "inputs[version]=$GITHUB_SHA" -f "inputs[action]=$ACTION" --jq .workflow_run_id)
+            -f "inputs[version]=$GITHUB_SHA" -f "inputs[action]=$action" --jq .workflow_run_id)
           [[ "$run" =~ ^[0-9]+$ ]] || { echo "::error::$INFRA didn't start a run."; exit 1; }
           url="https://github.com/$INFRA/actions/runs/$run"
           echo "Running at $url" | tee -a "$GITHUB_STEP_SUMMARY"
