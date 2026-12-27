@@ -27,7 +27,7 @@ A self-running web page that finds auction house flips in WoW Forever for EU PvP
 - Keep the visible "Data by Umbral Market" link, and a link from each item to its Umbral page.
 - Download each auction house once per hourly scan. Do not shorten the waits in `ahflips/watcher.py` or raise the number
   of parallel lookups.
-- Do not republish the data as a feed. The page stays behind a password.
+- Do not republish the data as a feed. The page has no login, so it must stay on a private network.
 - Do not add wowfah.com (it bans automated collection) or metammo.com (its prices are not minimum buyouts).
 - timesaver.gg sells gold. Read its price levels only; never link to it or recommend it.
 - Parsers for web pages must return "unknown" when the layout changes, never a wrong number.
