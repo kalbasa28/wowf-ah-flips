@@ -1,0 +1,21 @@
+services:
+  ah-flips:
+    build: .
+    restart: unless-stopped
+    environment:
+      AH_USER: ${AH_USER:-flips}
+      AH_PASSWORD: ${AH_PASSWORD:?Set AH_PASSWORD in .env}
+    ports:
+      # Only this machine by default. See "Reaching the page" in README.md.
+      - "${AH_BIND:-127.0.0.1}:${AH_PUBLIC_PORT:-8321}:8321"
+    volumes:
+      - data:/data
+    read_only: true
+    tmpfs: /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    logging:
+      options: {max-size: "5m", max-file: "3"}
+volumes:
+  data:
