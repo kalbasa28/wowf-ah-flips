@@ -1,0 +1,65 @@
+# The Deploy button for this app: Actions > Deploy > Run workflow.
+# Pick the branch or tag to deploy under "Use workflow from".
+#
+# It asks praveniskes/homelab-infra to do the work and waits for the result: that
+# repo builds the image, updates the home server and records the version in a
+# pull request there. This repo has no access to the server.
+# Written by scripts/app.sh in praveniskes/homelab-infra.
+name: Deploy
+run-name: ${{ inputs.action }} ${{ inputs.environment }} (${{ github.ref_name }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Where to"
+        type: choice
+        options: [test, prd]
+        default: test
+      action:
+        description: "stop frees the server's memory and keeps the data"
+        type: choice
+        options: [deploy, stop]
+        default: deploy
+
+permissions: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      APP: ah-flips
+      INFRA: praveniskes/homelab-infra
+      ENVIRONMENT: ${{ inputs.environment }}
+      ACTION: ${{ inputs.action }}
+    steps:
+      # Good for one hour, and only for starting workflows in that repo.
+      - name: Get a deploy token
+        id: token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          app-id: ${{ vars.HOMELAB_APP_ID }}
+          private-key: ${{ secrets.HOMELAB_APP_KEY }}
+          owner: praveniskes
+          repositories: homelab-infra
+          permission-actions: write
+      - name: Deploy through homelab-infra
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+        run: |
+          run=$(gh api -X POST "repos/$INFRA/actions/workflows/deploy-app.yml/dispatches" \
+            -f ref=main -F return_run_details=true \
+            -f "inputs[app]=$APP" -f "inputs[environment]=$ENVIRONMENT" \
+            -f "inputs[version]=$GITHUB_SHA" -f "inputs[action]=$ACTION" --jq .workflow_run_id)
+          [[ "$run" =~ ^[0-9]+$ ]] || { echo "::error::$INFRA didn't start a run."; exit 1; }
+          url="https://github.com/$INFRA/actions/runs/$run"
+          echo "Running at $url" | tee -a "$GITHUB_STEP_SUMMARY"
+          while true; do
+            sleep 10
+            # A failed look is tried again; timeout-minutes ends it if need be.
+            state=$(gh api "repos/$INFRA/actions/runs/$run" --jq '.status + " " + (.conclusion // "")') || continue
+            [[ "$state" != completed* ]] || break
+          done
+          echo "Result: ${state#completed }" | tee -a "$GITHUB_STEP_SUMMARY"
+          [[ "$state" == "completed success" ]] || { echo "::error::It failed. The log is at $url"; exit 1; }

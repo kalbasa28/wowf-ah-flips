@@ -1,0 +1,17 @@
+# How this app runs on the home server. Read from the branch you deploy, so a
+# change here takes effect with the next Deploy. Everything is optional.
+# Secrets don't belong here: scripts/app.sh secret, in homelab-infra.
+
+port: 8321             # the port the app listens on
+healthPath: /healthz     # a page that answers 200 when the app is up; "" checks only the port
+replicas: 1            # copies running side by side; must be 1 with storage
+memory: 512Mi          # the app is restarted if it goes over this
+storage: 1Gi            # e.g. 1Gi: a disk at /data that survives deploys; "" for none
+env: {}
+
+# Settings that differ, for example:
+# test:
+#   env: {LOG_LEVEL: debug}
+# prd:
+#   replicas: 2
+#   memory: 256Mi
