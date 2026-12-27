@@ -2,6 +2,9 @@
 # change here takes effect with the next Deploy. Everything is optional.
 # Secrets don't belong here: scripts/app.sh secret, in homelab-infra.
 
+# The address: <name>.praveniskes.lan, or <name>.test.praveniskes.lan for test.
+name: wow-ah
+
 port: 8321             # the port the app listens on
 healthPath: /healthz     # a page that answers 200 when the app is up; "" checks only the port
 replicas: 1            # copies running side by side; must be 1 with storage
