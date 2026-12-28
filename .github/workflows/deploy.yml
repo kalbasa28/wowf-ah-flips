@@ -39,7 +39,7 @@ jobs:
         id: token
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
-          app-id: ${{ vars.HOMELAB_APP_ID }}
+          client-id: ${{ vars.HOMELAB_APP_CLIENT_ID }}
           private-key: ${{ secrets.HOMELAB_APP_KEY }}
           owner: praveniskes
           repositories: homelab-infra
@@ -56,11 +56,27 @@ jobs:
           [[ "$run" =~ ^[0-9]+$ ]] || { echo "::error::$INFRA didn't start a run."; exit 1; }
           url="https://github.com/$INFRA/actions/runs/$run"
           echo "Running at $url" | tee -a "$GITHUB_STEP_SUMMARY"
+          # Show each step as it ends. The app's own log stays in that run, which
+          # only people with access to homelab-infra can open.
+          # shellcheck disable=SC2016 # $job belongs to jq
+          steps='.jobs[] | .name as $job | .steps[]?
+            | select(.status == "completed" and .conclusion != "skipped")
+            | select(.name | test("^(Set up job|Complete job|Post |Run actions/)") | not)
+            | (if .conclusion == "success" then "ok      " else "FAILED  " end) + $job + ": " + .name'
+          shown=$'\n'
+          show_steps() {
+            local line
+            while IFS= read -r line; do
+              [[ -z "$line" || "$shown" == *$'\n'"$line"$'\n'* ]] || { echo "$line"; shown+="$line"$'\n'; }
+            done <<<"$(gh api "repos/$INFRA/actions/runs/$run/jobs" --jq "$steps" || true)"
+          }
           while true; do
             sleep 10
+            show_steps
             # A failed look is tried again; timeout-minutes ends it if need be.
             state=$(gh api "repos/$INFRA/actions/runs/$run" --jq '.status + " " + (.conclusion // "")') || continue
             [[ "$state" != completed* ]] || break
           done
+          show_steps
           echo "Result: ${state#completed }" | tee -a "$GITHUB_STEP_SUMMARY"
-          [[ "$state" == "completed success" ]] || { echo "::error::It failed. The log is at $url"; exit 1; }
+          [[ "$state" == "completed success" ]] || { echo "::error::It failed. The app's log is at $url"; exit 1; }
