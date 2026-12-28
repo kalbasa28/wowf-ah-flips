@@ -51,9 +51,11 @@ function drawing(className, d) {
 const spoken = el("div", {className: "spoken", ariaLive: "polite"});      // tells screen readers what the tick shows
 document.body.append(spoken);
 
-/* The name links to Umbral Market. The button beside it copies the name and turns into a tick for two seconds. */
+/* Umbral opens its PvE prices unless told otherwise. Set A is its name for the PvP realms. */
+const UMBRAL_HOUSE = "region=eu&set=A&faction=neutral";
+/* The name links to Umbral Market, on EU PvP Blackwater. The button beside it copies the name and turns into a tick for two seconds. */
 function itemName(r) {
-  const name = el("a", {className: "q" + (r.quality ?? 1), href: `https://umbralmarket.com/forever/item/${r.id}`, target: "_blank", rel: "noopener", title: "Open on Umbral Market"}, r.name);
+  const name = el("a", {className: "q" + (r.quality ?? 1), href: `https://umbralmarket.com/forever/item/${r.id}?${UMBRAL_HOUSE}`, target: "_blank", rel: "noopener", title: "Open PvP Blackwater prices on Umbral Market"}, r.name);
   let timer;
   const copy = el("button", {type: "button", className: "copy", title: "Copy name", ariaLabel: `Copy ${r.name}`},
     drawing("sheets", "M6 6h7.500v7.500H6zM10 6V2.500H2.500V10H6"), drawing("tick", "M2.500 8.500 6.500 12.500 13.500 4"));
